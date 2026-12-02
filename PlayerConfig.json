@@ -1,0 +1,63 @@
+{
+  "ApplicationName": "ProcessHunt",
+  "ChallengeDurationMinutes": 15,
+  "ChallengeDirectoryPrefix": "GameCache_",
+  "FictionalProcessNames": [
+    "GameCacheWorker",
+    "PixelShaderHelper",
+    "TextureIndexDemo",
+    "FrameSyncWorker",
+    "RenderCacheDemo",
+    "AudioCacheHelper",
+    "AssetLoaderDemo",
+    "GameTelemetryDemo",
+    "ShaderCompileWorker",
+    "LauncherCacheHelper"
+  ],
+  "ClueSchedule": [
+    {
+      "TimeOffsetMinutes": 0,
+      "Title": "CTF HAS STARTED!",
+      "Message": "A suspicious process has appeared on this computer.\n\nYou have 15 minutes to identify it, trace its executable location, investigate the evidence file and recover your unique CTF flag.\n\nYou may use Task Manager, File Explorer and built-in Windows tools.\n\nInvestigate. Trace. Recover.\n\nYour timer starts now.",
+      "IsOpeningPopup": true,
+      "IsClosingPopup": false
+    },
+    {
+      "TimeOffsetMinutes": 5,
+      "Title": "INVESTIGATION CLUE 1",
+      "Message": "Your first step is to investigate what is currently running on this computer.\n\nHave you checked Task Manager?",
+      "IsOpeningPopup": false,
+      "IsClosingPopup": false
+    },
+    {
+      "TimeOffsetMinutes": 10,
+      "Title": "INVESTIGATION CLUE 2",
+      "Message": "Not every process has an obvious name.\n\nLook for something unfamiliar that appeared when the challenge started.",
+      "IsOpeningPopup": false,
+      "IsClosingPopup": false
+    },
+    {
+      "TimeOffsetMinutes": 12,
+      "Title": "INVESTIGATION CLUE 3",
+      "Message": "Maybe you can right-click the suspicious program and find where it is located?",
+      "IsOpeningPopup": false,
+      "IsClosingPopup": false
+    },
+    {
+      "TimeOffsetMinutes": 13.5,
+      "Title": "INVESTIGATION CLUE 4",
+      "Message": "The flag code might be hiding inside a file with the .dat extension.\n\nHave you investigated the files near the suspicious program?",
+      "IsOpeningPopup": false,
+      "IsClosingPopup": false
+    },
+    {
+      "TimeOffsetMinutes": 15,
+      "Title": "CHALLENGE COMPLETED",
+      "Message": "Time is up!\n\nThe intended investigation route was:\n\nTask Manager → Details → Identify suspicious process → Right-click → Open file location → Find the .dat file → Decode the flag.\n\nSubmit any recovered flag to the presenter if submissions are still being accepted.\n\nThe challenge is now closed.",
+      "IsOpeningPopup": false,
+      "IsClosingPopup": true
+    }
+  ],
+  "EnableDemoMode": false,
+  "DemoModeAccelerator": 15
+}

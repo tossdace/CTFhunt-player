@@ -1,0 +1,16 @@
+# Build artifacts
+bin/
+obj/
+*.dll
+*.pdb
+*.deps.json
+*.runtimeconfig.json
+
+# IDE
+.vs/
+*.suo
+*.user
+
+# OS
+Thumbs.db
+.DS_Store
