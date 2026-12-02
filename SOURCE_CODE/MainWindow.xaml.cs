@@ -177,67 +177,43 @@ namespace ProcessHuntCTF.Player
             {
                 StartButton.IsEnabled = false;
                 StartButton.Content = "⏳ STARTING...";
-                StatusText.Text = "Initializing challenge...";
+                StatusText.Text = "Validating challenge configuration...";
 
-                // Generate unique challenge directory and flag
-                var challengeManager = new ChallengeManager(_config);
-                _challenge = challengeManager.GenerateChallenge(_challenge.ParticipantId, _challenge.ProcessName);
+                // Validate challenge configuration before starting
+                if (string.IsNullOrWhiteSpace(_challenge.ParticipantId))
+                    throw new InvalidOperationException("Invalid challenge configuration: missing participant ID.");
+                if (string.IsNullOrWhiteSpace(_challenge.ChallengeId))
+                    throw new InvalidOperationException("Invalid challenge configuration: missing challenge ID.");
+                if (string.IsNullOrWhiteSpace(_challenge.ProcessName))
+                    throw new InvalidOperationException("Invalid challenge configuration: missing process name.");
+                if (_config.ChallengeDurationMinutes <= 0)
+                    throw new InvalidOperationException("Invalid challenge configuration: duration must be greater than zero.");
 
                 // Find worker executable
                 var workerExePath = Path.Combine(_baseDirectory, "Worker.exe");
                 if (!File.Exists(workerExePath))
                 {
-                    throw new FileNotFoundException("Worker.exe not found in application directory.");
+                    throw new FileNotFoundException("Worker.exe not found in application directory. Please reinstall the player package.");
                 }
 
-                // Deploy challenge (creates directory, writes .dat, copies worker)
-                var deployResult = challengeManager.DeployChallenge(_challenge, workerExePath);
-                if (!deployResult.Success)
-                {
-                    throw new Exception($"Failed to deploy challenge: {deployResult.ErrorMessage}");
-                }
-
-                // Start worker process with the fictional name
-                var renamedWorkerPath = deployResult.WorkerExecutablePath!;
-                
-                var startInfo = new ProcessStartInfo
-                {
-                    FileName = renamedWorkerPath,
-                    WorkingDirectory = Path.GetDirectoryName(renamedWorkerPath),
-                    UseShellExecute = false,
-                    CreateNoWindow = true,
-                    WindowStyle = ProcessWindowStyle.Hidden,
-                    Arguments = $"--challenge-id {_challenge.ChallengeId} --duration {_config.ChallengeDurationMinutes}"
-                };
-
-                _workerProcess = Process.Start(startInfo);
-                if (_workerProcess == null)
-                {
-                    throw new Exception("Failed to start worker process.");
-                }
-
-                _challenge.WorkerProcessId = _workerProcess.Id;
-                _challenge.WorkerExecutablePath = renamedWorkerPath;
-                _challenge.Status = ChallengeStatus.Running;
-                _challenge.StartedAt = DateTime.UtcNow;
-
-                // Initialize and start challenge service
+                // Initialize challenge service with the existing challenge (flag already set by host)
                 _challengeService = new PlayerChallengeService(_config, _challenge, _baseDirectory);
                 _challengeService.ClueReceived += OnClueReceived;
                 _challengeService.TimerUpdated += OnTimerUpdated;
                 _challengeService.ChallengeCompleted += OnChallengeCompleted;
                 _challengeService.ErrorOccurred += OnErrorOccurred;
 
-                _challengeService.StartChallenge(renamedWorkerPath);
+                // PlayerChallengeService handles deployment + worker start + timer in one place
+                _challengeService.StartChallenge(workerExePath);
 
                 _challengeStarted = true;
                 _uiTimer.Start();
 
                 StartButton.Visibility = Visibility.Collapsed;
                 StatusText.Text = "Challenge started! Open Task Manager to find the suspicious process.";
-                
-                // Show opening popup
-                ShowCluePopup("CTF HAS STARTED!", 
+
+                // Show opening popup (timer already started inside PlayerChallengeService)
+                ShowCluePopup("CTF HAS STARTED!",
                     "A suspicious process has appeared on this computer.\n\n" +
                     "You have 15 minutes to identify it, trace its executable location, investigate the evidence file and recover your unique CTF flag.\n\n" +
                     "You may use Task Manager, File Explorer and built-in Windows tools.\n\n" +
@@ -250,6 +226,10 @@ namespace ProcessHuntCTF.Player
                 StartButton.Content = "▶️ START CHALLENGE";
                 StatusText.Text = $"Error: {ex.Message}";
                 MessageBox.Show($"Failed to start challenge:\n{ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+
+                // Clean up any partially started service
+                _challengeService?.Dispose();
+                _challengeService = null;
             }
         }
 

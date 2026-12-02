@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\ProcessHuntCTF.Shared\ProcessHuntCTF.Shared.csproj" />
+    <ProjectReference Include="ProcessHuntCTF.Shared\ProcessHuntCTF.Shared.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -12,6 +12,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>ProcessHunt</AssemblyName>
     <RootNamespace>ProcessHuntCTF.Player</RootNamespace>
+    <AssemblyAttributes>false</AssemblyAttributes>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
